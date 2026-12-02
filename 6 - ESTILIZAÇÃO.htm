@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Notas do Aluno</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666666;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            background-color: #007bff;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button.btn-situacao {
+            background-color: #28a745;
+        }
+        button.btn-situacao:hover {
+            background-color: #218838;
+        }
+        button.btn-limpar {
+            background-color: #6c757d;
+            flex-basis: 100%;
+        }
+        button.btn-limpar:hover {
+            background-color: #5a6268;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            font-size: 16px;
+            color: #333333;
+            display: none;
+        }
+        .resultado p {
+            margin: 5px 0;
+        }
+        .aprovado {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .reprovado {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .erro {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Dados do Aluno</h2>
+    <form id="formNotas" onsubmit="return false;">
+        <div class="form-group">
+            <label for="nome">Nome do Aluno:</label>
+            <input type="text" id="nome" name="nome" placeholder="Digite o nome completo" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nota1">Nota 1:</label>
+            <input type="number" id="nota1" name="nota1" min="0" max="10" step="0.1" placeholder="0.0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nota2">Nota 2:</label>
+            <input type="number" id="nota2" name="nota2" min="0" max="10" step="0.1" placeholder="0.0" required>
+        </div>
+
+        <div id="mensagemErro" class="erro"></div>
+
+        <div class="btn-container">
+            <button type="button" onclick="calcularMedia()">MÉDIA</button>
+            <button type="button" class="btn-situacao" onclick="verificarSituacao()">SITUAÇÃO</button>
+            <button type="button" class="btn-limpar" onclick="limparCampos()">LIMPAR</button>
+        </div>
+    </form>
+
+    <div id="resultado" class="resultado">
+        <p id="resNome"></p>
+        <p id="resMedia"></p>
+        <p id="resSituacao"></p>
+    </div>
+</div>
+
+<script>
+    function validarNotas(nota1, nota2) {
+        const divErro = document.getElementById('mensagemErro');
+        
+        divErro.style.display = 'none';
+        divErro.innerText = '';
+
+        if (isNaN(nota1) || isNaN(nota2)) {
+            divErro.innerText = 'Por favor, preencha as duas notas.';
+            divErro.style.display = 'block';
+            return false;
+        }
+
+        if (nota1 < 0 || nota1 > 10 || nota2 < 0 || nota2 > 10) {
+            divErro.innerText = 'As notas devem ser valores entre 0.0 e 10.0!';
+            divErro.style.display = 'block';
+            return false;
+        }
+
+        return true;
+    }
+
+    function calcularMedia() {
+        const nome = document.getElementById('nome').value;
+        const nota1 = parseFloat(document.getElementById('nota1').value);
+        const nota2 = parseFloat(document.getElementById('nota2').value);
+
+        if (!validarNotas(nota1, nota2)) {
+            document.getElementById('resultado').style.display = 'none';
+            return;
+        }
+
+        const media = (nota1 + nota2) / 2;
+
+        document.getElementById('resultado').style.display = 'block';
+        // Utilizando document.getElementById para exibir o Nome do aluno e a Média obtida
+        document.getElementById('resNome').innerHTML = `<strong>Nome do aluno:</strong> ${nome || 'Não informado'}`;
+        document.getElementById('resMedia').innerHTML = `<strong>Média obtida:</strong> ${media.toFixed(2)}`;
+        document.getElementById('resSituacao').innerHTML = ''; 
+    }
+
+    function verificarSituacao() {
+        const nome = document.getElementById('nome').value;
+        const nota1 = parseFloat(document.getElementById('nota1').value);
+        const nota2 = parseFloat(document.getElementById('nota2').value);
+
+        if (!validarNotas(nota1, nota2)) {
+            document.getElementById('resultado').style.display = 'none';
+            return;
+        }
+
+        const media = (nota1 + nota2) / 2;
+
+        document.getElementById('resultado').style.display = 'block';
+        // Utilizando document.getElementById para exibir o Nome do aluno, Média obtida e Situação
+        document.getElementById('resNome').innerHTML = `<strong>Nome do aluno:</strong> ${nome || 'Não informado'}`;
+        document.getElementById('resMedia').innerHTML = `<strong>Média obtida:</strong> ${media.toFixed(2)}`;
+        
+        const pSituacao = document.getElementById('resSituacao');
+        
+        if (media >= 7.0) {
+            pSituacao.innerHTML = `<strong>Situação:</strong> <span class="aprovado">Aprovado</span>`;
+        } else {
+            pSituacao.innerHTML = `<strong>Situação:</strong> <span class="reprovado">Reprovado</span>`;
+        }
+    }
+
+    function limparCampos() {
+        document.getElementById('formNotas').reset();
+        
+        document.getElementById('mensagemErro').style.display = 'none';
+        document.getElementById('mensagemErro').innerText = '';
+
+        const blocoResultado = document.getElementById('resultado');
+        blocoResultado.style.display = 'none';
+        document.getElementById('resNome').innerHTML = '';
+        document.getElementById('resMedia').innerHTML = '';
+        document.getElementById('resSituacao').innerHTML = '';
+    }
+</script>
+
+</body>
+</html>
